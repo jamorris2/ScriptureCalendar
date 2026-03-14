@@ -1,30 +1,28 @@
 <!DOCTYPE html>
-<html lang="en">
+<html>
 <head>
 <meta charset="UTF-8">
 <title>364-Day Scriptural Calendar</title>
 
 <style>
+
 body{
-    font-family:Arial, Helvetica, sans-serif;
+    font-family:Arial;
     background:#111;
     color:white;
     margin:20px;
 }
 
-h1{
-    text-align:center;
-}
+h1{text-align:center;}
 
 #yearInfo{
     text-align:center;
-    margin-bottom:25px;
-    font-size:18px;
+    margin-bottom:20px;
 }
 
 .calendar{
     display:grid;
-    grid-template-columns:repeat(auto-fit,minmax(250px,1fr));
+    grid-template-columns:repeat(auto-fit,minmax(260px,1fr));
     gap:15px;
 }
 
@@ -36,7 +34,6 @@ h1{
 
 .month h3{
     text-align:center;
-    margin-top:0;
 }
 
 .days{
@@ -47,27 +44,51 @@ h1{
 
 .day{
     background:#2a2a2a;
-    padding:4px;
+    padding:5px;
     border-radius:4px;
-    font-size:13px;
-    min-height:40px;
+    font-size:12px;
+}
+
+.empty{
+    background:transparent;
 }
 
 .scriptDay{
     font-weight:bold;
-    font-size:15px;
 }
 
 .gregDate{
-    font-size:11px;
+    font-size:10px;
     opacity:.8;
 }
 
 .today{
     background:#ffd54a;
     color:black;
-    font-weight:bold;
 }
+
+/* Feast Colors */
+
+.pesach{background:#e74c3c;}
+.unleavened{background:#2ecc71;}
+.trumpets{background:#3498db;}
+.atonement{background:#9b59b6;}
+.tabernacles{background:#f39c12;}
+
+.legend{
+    margin-top:30px;
+    padding:15px;
+    background:#1b1b1b;
+    border-radius:8px;
+}
+
+.colorBox{
+    display:inline-block;
+    width:15px;
+    height:15px;
+    margin-right:10px;
+}
+
 </style>
 </head>
 
@@ -75,50 +96,78 @@ h1{
 
 <h1>364-Day Scriptural Calendar</h1>
 <div id="yearInfo"></div>
+
 <div class="calendar" id="calendar"></div>
+
+<div class="legend">
+
+<h3>Feast Colors</h3>
+
+<div><span class="colorBox pesach"></span>Pesach</div>
+<div><span class="colorBox unleavened"></span>Unleavened Bread</div>
+<div><span class="colorBox trumpets"></span>Trumpets</div>
+<div><span class="colorBox atonement"></span>Atonement</div>
+<div><span class="colorBox tabernacles"></span>Tabernacles</div>
+
+</div>
 
 <script>
 
-const anchor = new Date("2026-03-15T00:00:00");
+const anchor = new Date("2026-03-15");
+
 const today = new Date();
 
 function daysBetween(a,b){
     return Math.floor((b-a)/(1000*60*60*24));
 }
 
-const daysPassed = daysBetween(anchor, today);
+const daysPassed = daysBetween(anchor,today);
+
+/* Allow year 0 */
 
 const scriptYear = Math.floor(daysPassed / 364) + 1;
-const dayOfYear = ((daysPassed % 364) + 364) % 364 + 1;
 
 document.getElementById("yearInfo").innerHTML =
 "Scriptural Year: <b>"+scriptYear+"</b>";
 
-const monthLengths = [31,30,30,31,30,30,31,30,30,31,30,30];
+const monthLengths=[31,30,30,31,30,30,31,30,30,31,30,30];
 
-const calendar = document.getElementById("calendar");
+const calendar=document.getElementById("calendar");
 
-let scriptDayOfYear = 1;
+let dayIndex=0;
+
+let weekdayOffset=0;
 
 for(let m=0;m<12;m++){
 
-    const monthDiv = document.createElement("div");
+    const monthDiv=document.createElement("div");
     monthDiv.className="month";
 
-    const title = document.createElement("h3");
+    const title=document.createElement("h3");
     title.innerText="Month "+(m+1);
+
     monthDiv.appendChild(title);
 
-    const daysDiv = document.createElement("div");
+    const daysDiv=document.createElement("div");
     daysDiv.className="days";
+
+    for(let i=0;i<weekdayOffset;i++){
+
+        const empty=document.createElement("div");
+        empty.className="day empty";
+
+        daysDiv.appendChild(empty);
+    }
 
     for(let d=1; d<=monthLengths[m]; d++){
 
         const dayDiv=document.createElement("div");
         dayDiv.className="day";
 
+        const offset=(scriptYear-1)*364 + dayIndex;
+
         const gregDate=new Date(anchor);
-        gregDate.setDate(anchor.getDate() + ((scriptYear-1)*364 + scriptDayOfYear -1));
+        gregDate.setDate(anchor.getDate()+offset);
 
         const scriptSpan=document.createElement("div");
         scriptSpan.className="scriptDay";
@@ -131,6 +180,20 @@ for(let m=0;m<12;m++){
         dayDiv.appendChild(scriptSpan);
         dayDiv.appendChild(gregSpan);
 
+        /* Feast highlights */
+
+        if(m===0 && d===14) dayDiv.classList.add("pesach");
+
+        if(m===0 && d>=15 && d<=21) dayDiv.classList.add("unleavened");
+
+        if(m===6 && d===1) dayDiv.classList.add("trumpets");
+
+        if(m===6 && d===10) dayDiv.classList.add("atonement");
+
+        if(m===6 && d>=15 && d<=22) dayDiv.classList.add("tabernacles");
+
+        /* Today */
+
         if(
             gregDate.getFullYear()===today.getFullYear() &&
             gregDate.getMonth()===today.getMonth() &&
@@ -141,11 +204,16 @@ for(let m=0;m<12;m++){
 
         daysDiv.appendChild(dayDiv);
 
-        scriptDayOfYear++;
+        dayIndex++;
+
     }
 
+    weekdayOffset=(weekdayOffset+monthLengths[m])%7;
+
     monthDiv.appendChild(daysDiv);
+
     calendar.appendChild(monthDiv);
+
 }
 
 </script>
