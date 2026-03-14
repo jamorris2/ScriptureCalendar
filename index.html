@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>364-Day Scriptural Calendar</title>
+
+<style>
+body{
+    font-family:Arial, Helvetica, sans-serif;
+    background:#111;
+    color:white;
+    margin:20px;
+}
+
+h1{
+    text-align:center;
+}
+
+#yearInfo{
+    text-align:center;
+    margin-bottom:25px;
+    font-size:18px;
+}
+
+.calendar{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(250px,1fr));
+    gap:15px;
+}
+
+.month{
+    background:#1b1b1b;
+    padding:10px;
+    border-radius:8px;
+}
+
+.month h3{
+    text-align:center;
+    margin-top:0;
+}
+
+.days{
+    display:grid;
+    grid-template-columns:repeat(7,1fr);
+    gap:4px;
+}
+
+.day{
+    background:#2a2a2a;
+    padding:4px;
+    border-radius:4px;
+    font-size:13px;
+    min-height:40px;
+}
+
+.scriptDay{
+    font-weight:bold;
+    font-size:15px;
+}
+
+.gregDate{
+    font-size:11px;
+    opacity:.8;
+}
+
+.today{
+    background:#ffd54a;
+    color:black;
+    font-weight:bold;
+}
+</style>
+</head>
+
+<body>
+
+<h1>364-Day Scriptural Calendar</h1>
+<div id="yearInfo"></div>
+<div class="calendar" id="calendar"></div>
+
+<script>
+
+const anchor = new Date("2026-03-14T00:00:00");
+const today = new Date();
+
+function daysBetween(a,b){
+    return Math.floor((b-a)/(1000*60*60*24));
+}
+
+const daysPassed = daysBetween(anchor, today);
+
+const scriptYear = Math.floor(daysPassed / 364) + 1;
+const dayOfYear = ((daysPassed % 364) + 364) % 364 + 1;
+
+document.getElementById("yearInfo").innerHTML =
+"Scriptural Year: <b>"+scriptYear+"</b>";
+
+const monthLengths = [31,30,30,31,30,30,31,30,30,31,30,30];
+
+const calendar = document.getElementById("calendar");
+
+let scriptDayOfYear = 1;
+
+for(let m=0;m<12;m++){
+
+    const monthDiv = document.createElement("div");
+    monthDiv.className="month";
+
+    const title = document.createElement("h3");
+    title.innerText="Month "+(m+1);
+    monthDiv.appendChild(title);
+
+    const daysDiv = document.createElement("div");
+    daysDiv.className="days";
+
+    for(let d=1; d<=monthLengths[m]; d++){
+
+        const dayDiv=document.createElement("div");
+        dayDiv.className="day";
+
+        const gregDate=new Date(anchor);
+        gregDate.setDate(anchor.getDate() + ((scriptYear-1)*364 + scriptDayOfYear -1));
+
+        const scriptSpan=document.createElement("div");
+        scriptSpan.className="scriptDay";
+        scriptSpan.innerText=d;
+
+        const gregSpan=document.createElement("div");
+        gregSpan.className="gregDate";
+        gregSpan.innerText=(gregDate.getMonth()+1)+"/"+gregDate.getDate();
+
+        dayDiv.appendChild(scriptSpan);
+        dayDiv.appendChild(gregSpan);
+
+        if(
+            gregDate.getFullYear()===today.getFullYear() &&
+            gregDate.getMonth()===today.getMonth() &&
+            gregDate.getDate()===today.getDate()
+        ){
+            dayDiv.classList.add("today");
+        }
+
+        daysDiv.appendChild(dayDiv);
+
+        scriptDayOfYear++;
+    }
+
+    monthDiv.appendChild(daysDiv);
+    calendar.appendChild(monthDiv);
+}
+
+</script>
+
+</body>
+</html>
