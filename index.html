@@ -69,7 +69,7 @@ h1{text-align:center;}
 
 /* Feast Colors */
 
-.pesach{background:#e74c3c;}
+.pasach{background:#e74c3c;}
 .unleavened{background:#2ecc71;}
 .trumpets{background:#3498db;}
 .atonement{background:#9b59b6;}
@@ -103,12 +103,18 @@ h1{text-align:center;}
 
 <h3>Feast Colors</h3>
 
-<div><span class="colorBox pesach"></span>Pesach</div>
+<div><span class="colorBox pasach"></span>Pasach</div>
 <div><span class="colorBox unleavened"></span>Unleavened Bread</div>
 <div><span class="colorBox trumpets"></span>Trumpets</div>
 <div><span class="colorBox atonement"></span>Atonement</div>
 <div><span class="colorBox tabernacles"></span>Tabernacles</div>
 
+</div>
+
+<!-- NEW INSTRUCTIONS SECTION -->
+<div class="legend" id="feastInstructions">
+    <h3>Pasach & Feast of Unleavened Bread Instructions</h3>
+    <div id="instructionsContent"></div>
 </div>
 
 <script>
@@ -124,7 +130,6 @@ function daysBetween(a,b){
 const daysPassed = daysBetween(anchor,today);
 
 /* Allow year 0 */
-
 const scriptYear = Math.floor(daysPassed / 364) + 1;
 
 document.getElementById("yearInfo").innerHTML =
@@ -135,7 +140,6 @@ const monthLengths=[31,30,30,31,30,30,31,30,30,31,30,30];
 const calendar=document.getElementById("calendar");
 
 let dayIndex=0;
-
 let weekdayOffset=0;
 
 for(let m=0;m<12;m++){
@@ -152,10 +156,8 @@ for(let m=0;m<12;m++){
     daysDiv.className="days";
 
     for(let i=0;i<weekdayOffset;i++){
-
         const empty=document.createElement("div");
         empty.className="day empty";
-
         daysDiv.appendChild(empty);
     }
 
@@ -182,7 +184,7 @@ for(let m=0;m<12;m++){
 
         /* Feast highlights */
 
-        if(m===0 && d===14) dayDiv.classList.add("pesach");
+        if(m===0 && d===14) dayDiv.classList.add("pasach");
 
         if(m===0 && d>=15 && d<=21) dayDiv.classList.add("unleavened");
 
@@ -205,16 +207,73 @@ for(let m=0;m<12;m++){
         daysDiv.appendChild(dayDiv);
 
         dayIndex++;
-
     }
 
     weekdayOffset=(weekdayOffset+monthLengths[m])%7;
 
     monthDiv.appendChild(daysDiv);
-
     calendar.appendChild(monthDiv);
-
 }
+
+/* ===== INSTRUCTIONS LOGIC ===== */
+
+function getGregorianFromScriptDay(scriptDayIndex){
+    const offset = (scriptYear - 1) * 364 + scriptDayIndex;
+    const date = new Date(anchor);
+    date.setDate(anchor.getDate() + offset);
+    return date;
+}
+
+function formatDate(date){
+    return (date.getMonth()+1)+"/"+date.getDate();
+}
+
+function getDayName(date){
+    return date.toLocaleDateString(undefined, { weekday: 'long' });
+}
+
+/* Month 1 mapping */
+const pasachIndex = 13; // Day 14
+const day15Index = 14;  // Start unleavened
+const day20Index = 19;  // Friday (work allowed ends here)
+const day21Index = 20;  // Sabbath
+
+const pasachDate = getGregorianFromScriptDay(pasachIndex);
+const day15 = getGregorianFromScriptDay(day15Index);
+const day20 = getGregorianFromScriptDay(day20Index);
+const day21 = getGregorianFromScriptDay(day21Index);
+
+const container = document.getElementById("instructionsContent");
+
+container.innerHTML = `
+
+<b>${getDayName(pasachDate)} (${formatDate(pasachDate)}) - Pasach:</b>
+<ul>
+<li>Shabat (No work)</li>
+<li>Can still eat leaven</li>
+<li>No requirement to perform traditional Passover sacrifice/meal</li>
+<li>After sundown: Remove leaven from home</li>
+</ul>
+
+<b>${getDayName(day15)} (${formatDate(day15)}):</b>
+<ul>
+<li>Shabat (No work)</li>
+<li>Do not eat leaven</li>
+</ul>
+
+<b>${formatDate(day15)} - ${formatDate(day20)} (Monday to Friday):</b>
+<ul>
+<li>Do not eat leaven</li>
+<li>Work is permitted</li>
+</ul>
+
+<b>${getDayName(day21)} (${formatDate(day21)}) - Shabat:</b>
+<ul>
+<li>Do not eat leaven</li>
+<li>No work</li>
+</ul>
+
+`;
 
 </script>
 
